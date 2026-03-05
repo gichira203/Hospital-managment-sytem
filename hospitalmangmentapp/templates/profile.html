@@ -1,0 +1,424 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Profile - Hospital{% endblock %}
+
+{% block content %}
+<style>
+.profile-header {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    padding: 60px 0 40px;
+    margin-top: -20px;
+    border-radius: 0 0 30px 30px;
+}
+
+.profile-avatar-section {
+    text-align: center;
+    position: relative;
+}
+
+.profile-avatar {
+    width: 150px;
+    height: 150px;
+    border-radius: 50%;
+    border: 5px solid rgba(255, 255, 255, 0.3);
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+    object-fit: cover;
+    background: white;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 60px;
+    color: #667eea;
+    margin-bottom: 20px;
+}
+
+.profile-name {
+    font-size: 2.5rem;
+    font-weight: 700;
+    margin-bottom: 10px;
+    text-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+}
+
+.profile-email {
+    font-size: 1.1rem;
+    opacity: 0.9;
+    margin-bottom: 5px;
+}
+
+.profile-role {
+    display: inline-block;
+    background: rgba(255, 255, 255, 0.2);
+    padding: 5px 15px;
+    border-radius: 20px;
+    font-size: 0.9rem;
+    margin-top: 10px;
+}
+
+.content-section {
+    padding: 40px 0;
+}
+
+.section-card {
+    background: white;
+    border-radius: 15px;
+    box-shadow: 0 5px 20px rgba(0, 0, 0, 0.08);
+    padding: 30px;
+    margin-bottom: 30px;
+    border: 1px solid #f0f0f0;
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.section-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.12);
+}
+
+.section-title {
+    font-size: 1.5rem;
+    font-weight: 600;
+    color: #333;
+    margin-bottom: 25px;
+    padding-bottom: 15px;
+    border-bottom: 2px solid #667eea;
+    display: flex;
+    align-items: center;
+}
+
+.section-title i {
+    margin-right: 10px;
+    color: #667eea;
+}
+
+.form-control, .form-select {
+    border: 2px solid #e9ecef;
+    border-radius: 10px;
+    padding: 12px 15px;
+    font-size: 1rem;
+    transition: all 0.3s ease;
+}
+
+.form-control:focus, .form-select:focus {
+    border-color: #667eea;
+    box-shadow: 0 0 0 0.2rem rgba(102, 126, 234, 0.25);
+}
+
+.form-label {
+    font-weight: 600;
+    color: #555;
+    margin-bottom: 8px;
+}
+
+.btn-update-profile {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    border: none;
+    border-radius: 25px;
+    padding: 12px 30px;
+    font-weight: 600;
+    color: white;
+    transition: all 0.3s ease;
+    box-shadow: 0 4px 15px rgba(102, 126, 234, 0.3);
+}
+
+.btn-update-profile:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(102, 126, 234, 0.4);
+    color: white;
+}
+
+.appointment-item, .contact-item {
+    background: #f8f9fa;
+    border-radius: 10px;
+    padding: 20px;
+    margin-bottom: 15px;
+    border-left: 4px solid #667eea;
+    transition: all 0.3s ease;
+}
+
+.appointment-item:hover, .contact-item:hover {
+    background: #e9ecef;
+    transform: translateX(5px);
+}
+
+.appointment-date, .contact-status {
+    display: inline-block;
+    background: #667eea;
+    color: white;
+    padding: 4px 12px;
+    border-radius: 15px;
+    font-size: 0.85rem;
+    margin-bottom: 10px;
+}
+
+.contact-status.read {
+    background: #28a745;
+}
+
+.contact-status.unread {
+    background: #ffc107;
+    color: #333;
+}
+
+.empty-state {
+    text-align: center;
+    padding: 40px;
+    color: #6c757d;
+}
+
+.empty-state i {
+    font-size: 3rem;
+    margin-bottom: 20px;
+    opacity: 0.5;
+}
+
+.stats-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 20px;
+    margin-bottom: 30px;
+}
+
+.stat-card {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    padding: 25px;
+    border-radius: 15px;
+    text-align: center;
+    box-shadow: 0 5px 15px rgba(102, 126, 234, 0.3);
+}
+
+.stat-number {
+    font-size: 2.5rem;
+    font-weight: 700;
+    margin-bottom: 5px;
+}
+
+.stat-label {
+    font-size: 1rem;
+    opacity: 0.9;
+}
+</style>
+
+<!-- Profile Header -->
+<div class="profile-header">
+    <div class="container">
+        <div class="profile-avatar-section">
+            {% if user.profile.image %}
+                <img src="{{ user.profile.image.url }}" alt="Profile Picture" class="profile-avatar">
+            {% else %}
+                <div class="profile-avatar">
+                    <i class="bi bi-person-fill"></i>
+                </div>
+            {% endif %}
+            <h1 class="profile-name">{{ user.get_full_name|default:user.username }}</h1>
+            <p class="profile-email">{{ user.email }}</p>
+            <span class="profile-role">
+                <i class="bi bi-shield-check me-1"></i>Patient Account
+            </span>
+        </div>
+    </div>
+</div>
+
+<!-- Main Content -->
+<div class="container content-section">
+    <!-- Statistics -->
+    <div class="stats-grid">
+        <div class="stat-card">
+            <div class="stat-number">{{ appointments.count }}</div>
+            <div class="stat-label">Total Appointments</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-number">{{ contacts.count }}</div>
+            <div class="stat-label">Contact Messages</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-number">
+                {% if appointments %}
+                    {{ appointments|length }}
+                {% else %}
+                    0
+                {% endif %}
+            </div>
+            <div class="stat-label">Upcoming Appointments</div>
+        </div>
+    </div>
+
+    <div class="row">
+        <!-- Update Profile Section -->
+        <div class="col-lg-6">
+            <div class="section-card">
+                <h3 class="section-title">
+                    <i class="bi bi-person-gear"></i>
+                    Update Profile Information
+                </h3>
+                <form method="post" enctype="multipart/form-data">
+                    {% csrf_token %}
+                    {{ pform.non_field_errors }}
+                    
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="{{ pform.birth_date.id_for_label }}" class="form-label">
+                                <i class="bi bi-calendar me-1"></i>{{ pform.birth_date.label }}
+                            </label>
+                            {{ pform.birth_date }}
+                            {% if pform.birth_date.errors %}
+                                <div class="text-danger small mt-1">
+                                    {{ pform.birth_date.errors }}
+                                </div>
+                            {% endif %}
+                        </div>
+                        
+                        <div class="col-md-6 mb-3">
+                            <label for="{{ pform.gender.id_for_label }}" class="form-label">
+                                <i class="bi bi-gender-ambiguous me-1"></i>{{ pform.gender.label }}
+                            </label>
+                            {{ pform.gender }}
+                            {% if pform.gender.errors %}
+                                <div class="text-danger small mt-1">
+                                    {{ pform.gender.errors }}
+                                </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="{{ pform.contact_number.id_for_label }}" class="form-label">
+                            <i class="bi bi-telephone me-1"></i>{{ pform.contact_number.label }}
+                        </label>
+                        {{ pform.contact_number }}
+                        {% if pform.contact_number.errors %}
+                            <div class="text-danger small mt-1">
+                                {{ pform.contact_number.errors }}
+                            </div>
+                        {% endif %}
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="{{ pform.address.id_for_label }}" class="form-label">
+                            <i class="bi bi-geo-alt me-1"></i>{{ pform.address.label }}
+                        </label>
+                        {{ pform.address }}
+                        {% if pform.address.errors %}
+                            <div class="text-danger small mt-1">
+                                {{ pform.address.errors }}
+                            </div>
+                            {% endif %}
+                    </div>
+                    
+                    <div class="mb-4">
+                        <label for="{{ pform.picture.id_for_label }}" class="form-label">
+                            <i class="bi bi-image me-1"></i>{{ pform.picture.label }}
+                        </label>
+                        {{ pform.picture }}
+                        {% if pform.picture.errors %}
+                            <div class="text-danger small mt-1">
+                                {{ pform.picture.errors }}
+                            </div>
+                        {% endif %}
+                        <small class="text-muted d-block mt-1">
+                            Upload a professional profile picture (JPG, PNG, max 5MB)
+                        </small>
+                    </div>
+                    
+                    <button type="submit" class="btn btn-update-profile w-100">
+                        <i class="bi bi-check-circle me-2"></i>Update Profile
+                    </button>
+                </form>
+            </div>
+        </div>
+        
+        <!-- Appointments Section -->
+        <div class="col-lg-6">
+            <div class="section-card" id="appointments">
+                <h3 class="section-title">
+                    <i class="bi bi-calendar-check"></i>
+                    Your Appointments
+                </h3>
+                {% if appointments %}
+                    {% for appt in appointments %}
+                        <div class="appointment-item">
+                            <div class="d-flex justify-content-between align-items-start mb-2">
+                                <div>
+                                    <span class="appointment-date">
+                                        <i class="bi bi-calendar me-1"></i>
+                                        {{ appt.appointment_date|date:"M d, Y" }}
+                                    </span>
+                                    <h6 class="mb-1 mt-2">{{ appt.department.name }}</h6>
+                                    <p class="mb-1">
+                                        <i class="bi bi-person me-1"></i>
+                                        Dr. {{ appt.doctor.name }}
+                                    </p>
+                                    <p class="mb-0 text-muted small">
+                                        <i class="bi bi-clock me-1"></i>
+                                        {{ appt.appointment_date|date:"h:i A" }}
+                                    </p>
+                                </div>
+                                <span class="badge bg-{{ appt.status|default:'primary' }} rounded-pill">
+                                    {{ appt.status|title|default:'Scheduled' }}
+                                </span>
+                            </div>
+                            {% if appt.reason %}
+                                <p class="mb-0 small text-muted">
+                                    <i class="bi bi-chat-left-text me-1"></i>
+                                    {{ appt.reason|truncatechars:100 }}
+                                </p>
+                            {% endif %}
+                        </div>
+                    {% endfor %}
+                {% else %}
+                    <div class="empty-state">
+                        <i class="bi bi-calendar-x"></i>
+                        <h5>No Appointments Yet</h5>
+                        <p>You haven't booked any appointments. Book your first appointment to get started!</p>
+                        <a href="{% url 'appointment' %}" class="btn btn-primary mt-3">
+                            <i class="bi bi-plus-circle me-2"></i>Book Appointment
+                        </a>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    
+    <!-- Contact Messages Section -->
+    <div class="row">
+        <div class="col-12">
+            <div class="section-card" id="messages">
+                <h3 class="section-title">
+                    <i class="bi bi-envelope"></i>
+                    Your Contact Messages
+                </h3>
+                {% if contacts %}
+                    {% for c in contacts %}
+                        <div class="contact-item">
+                            <div class="d-flex justify-content-between align-items-start mb-2">
+                                <div>
+                                    <span class="contact-status {{ c.status }}">
+                                        <i class="bi bi-{{ c.status|default:'circle' }} me-1"></i>
+                                        {{ c.get_status_display|default:c.status|title }}
+                                    </span>
+                                    <h6 class="mb-1 mt-2">{{ c.subject }}</h6>
+                                    <p class="mb-1">{{ c.message|truncatechars:150 }}</p>
+                                    <p class="mb-0 text-muted small">
+                                        <i class="bi bi-calendar me-1"></i>
+                                        {{ c.created_at|date:"M d, Y h:i A" }}
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+                    {% endfor %}
+                {% else %}
+                    <div class="empty-state">
+                        <i class="bi bi-envelope-x"></i>
+                        <h5>No Contact Messages</h5>
+                        <p>You haven't sent any contact messages yet. Reach out to us with any questions!</p>
+                        <a href="{% url 'contact' %}" class="btn btn-primary mt-3">
+                            <i class="bi bi-send me-2"></i>Send Message
+                        </a>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

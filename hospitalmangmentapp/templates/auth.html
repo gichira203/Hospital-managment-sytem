@@ -1,0 +1,446 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Authentication - Hospital{% endblock %}
+{% block body_class %}appointment-page{% endblock %}
+
+{% block content %}
+<section class="appointment-page py-5" style="min-height:80vh; background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);">
+  <div class="container">
+    <!-- page title similar to appointment -->
+    <div class="page-title">
+      <div class="breadcrumbs">
+        <nav aria-label="breadcrumb">
+          <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="{% url 'index' %}"><i class="bi bi-house"></i> Home</a></li>
+            <li class="breadcrumb-item active current">Login / Register</li>
+          </ol>
+        </nav>
+      </div>
+    </div>
+    
+    <div class="appointment-form-wrapper auth-layout d-flex" data-aos="fade-up" data-aos-delay="200" style="max-width:1000px; margin: 0 auto; border-radius: 20px; overflow: hidden; box-shadow: 0 20px 60px rgba(0,0,0,0.1); backdrop-filter: blur(10px);">
+      
+      <!-- Enhanced Left Side -->
+      <div class="auth-side col-md-5 d-none d-md-block position-relative">
+        <div class="auth-side-content text-white p-5 h-100 d-flex flex-column justify-content-center position-relative overflow-hidden" style="background: linear-gradient(135deg, var(--accent-color) 0%, #0056b3 100%);">
+          <!-- Background Pattern -->
+          <div class="position-absolute top-0 start-0 w-100 h-100 opacity-10">
+            <div class="pattern-dots"></div>
+          </div>
+          
+          <!-- Content -->
+          <div class="position-relative z-1">
+            <div class="text-center mb-4">
+              <div class="auth-logo mb-3">
+                <i class="fas fa-hospital" style="font-size: 3rem; color: white;"></i>
+              </div>
+              <h3 class="fw-bold mb-3">Welcome to MediTrust</h3>
+              <p class="lead mb-4">Your trusted healthcare partner for quality medical services and compassionate care.</p>
+            </div>
+            
+            <!-- Features -->
+            <div class="auth-features mt-4">
+              <div class="feature-item d-flex align-items-center mb-3">
+                <div class="feature-icon me-3">
+                  <i class="fas fa-shield-alt"></i>
+                </div>
+                <div>
+                  <h6 class="mb-0">Secure & Private</h6>
+                  <small>Your health data is protected with advanced encryption</small>
+                </div>
+              </div>
+              <div class="feature-item d-flex align-items-center mb-3">
+                <div class="feature-icon me-3">
+                  <i class="fas fa-clock"></i>
+                </div>
+                <div>
+                  <h6 class="mb-0">24/7 Access</h6>
+                  <small>Book appointments anytime, anywhere</small>
+                </div>
+              </div>
+              <div class="feature-item d-flex align-items-center">
+                <div class="feature-icon me-3">
+                  <i class="fas fa-user-md"></i>
+                </div>
+                <div>
+                  <h6 class="mb-0">Expert Doctors</h6>
+                  <small>Connect with certified healthcare professionals</small>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      
+      <!-- Enhanced Right Side -->
+      <div class="auth-form col-md-7 p-0">
+        <div class="card shadow-0 border-0 h-100">
+          <div class="card-body bg-white p-5">
+            <!-- Header -->
+            <div class="text-center mb-4">
+              <div class="auth-header-icon mb-3">
+                <div class="icon-circle" style="background: linear-gradient(135deg, var(--accent-color) 0%, #0056b3 100%); width: 80px; height: 80px; border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto;">
+                  <i class="fas fa-user-circle text-white" style="font-size: 2rem;"></i>
+                </div>
+              </div>
+              <h4 class="card-title fw-bold mb-2">Access Your Account</h4>
+              <p class="text-muted">Sign in to manage your healthcare journey</p>
+            </div>
+            
+            <!-- Enhanced Tabs -->
+            <ul class="nav nav-pills mb-4 d-flex justify-content-center" role="tablist" style="background: #f8f9fa; border-radius: 50px; padding: 4px;">
+              <li class="nav-item flex-fill" role="presentation">
+                <button class="nav-link w-100 {% if active == 'login' %}active{% endif %}" id="login-tab" data-bs-toggle="tab" data-bs-target="#login" type="button" role="tab" style="border-radius: 50px; border: none; padding: 12px 20px; font-weight: 500; transition: all 0.3s ease;">
+                  <i class="fas fa-sign-in-alt me-2"></i>Login
+                </button>
+              </li>
+              <li class="nav-item flex-fill" role="presentation">
+                <button class="nav-link w-100 {% if active == 'register' %}active{% endif %}" id="register-tab" data-bs-toggle="tab" data-bs-target="#register" type="button" role="tab" style="border-radius: 50px; border: none; padding: 12px 20px; font-weight: 500; transition: all 0.3s ease;">
+                  <i class="fas fa-user-plus me-2"></i>Register
+                </button>
+              </li>
+            </ul>
+            
+            <div class="tab-content">
+              <!-- Enhanced Login Form -->
+              <div class="tab-pane fade {% if active == 'login' %}show active{% endif %}" id="login" role="tabpanel">
+                <form method="post" class="needs-validation" novalidate>
+                  {% csrf_token %}
+                  {{ login_form.non_field_errors }}
+                  
+                  <div class="mb-4">
+                    <div class="input-group">
+                      <span class="input-group-text" style="background: linear-gradient(135deg, var(--accent-color) 0%, #0056b3 100%); border: none; color: white;">
+                        <i class="fas fa-user"></i>
+                      </span>
+                      {{ login_form.username }}
+                      {{ login_form.username.errors }}
+                    </div>
+                  </div>
+                  
+                  <div class="mb-4">
+                    <div class="input-group">
+                      <span class="input-group-text" style="background: linear-gradient(135deg, var(--accent-color) 0%, #0056b3 100%); border: none; color: white;">
+                        <i class="fas fa-lock"></i>
+                      </span>
+                      {{ login_form.password }}
+                      {{ login_form.password.errors }}
+                    </div>
+                  </div>
+                  
+                  <div class="d-flex justify-content-between align-items-center mb-4">
+                    <div class="form-check">
+                      <input class="form-check-input" type="checkbox" id="remember">
+                      <label class="form-check-label" for="remember">
+                        Remember me
+                      </label>
+                    </div>
+                    <a href="#" class="text-decoration-none" style="color: var(--accent-color);">Forgot password?</a>
+                  </div>
+                  
+                  <button type="submit" name="action" value="login" class="btn btn-appointment w-100 py-3 fw-bold" style="background: linear-gradient(135deg, var(--accent-color) 0%, #0056b3 100%); border: none; border-radius: 50px; font-size: 1.1rem; transition: all 0.3s ease; box-shadow: 0 4px 15px rgba(4, 158, 187, 0.3);">
+                    <i class="fas fa-sign-in-alt me-2"></i>Sign In
+                  </button>
+                </form>
+                
+                <!-- Social Login Options -->
+                <div class="mt-4">
+                  <div class="text-center mb-3">
+                    <span class="text-muted">Or continue with</span>
+                  </div>
+                  <div class="d-flex justify-content-center gap-3">
+                    <a href="{% url 'google_login' %}" class="btn btn-outline-secondary social-btn" style="border-radius: 50%; width: 45px; height: 45px; display: flex; align-items: center; justify-content: center; text-decoration: none;">
+                      <i class="fab fa-google"></i>
+                    </a>
+                    <a href="{% url 'facebook_login' %}" class="btn btn-outline-secondary social-btn" style="border-radius: 50%; width: 45px; height: 45px; display: flex; align-items: center; justify-content: center; text-decoration: none;">
+                      <i class="fab fa-facebook-f"></i>
+                    </a>
+                    <a href="{% url 'github_login' %}" class="btn btn-outline-secondary social-btn" style="border-radius: 50%; width: 45px; height: 45px; display: flex; align-items: center; justify-content: center; text-decoration: none;">
+                      <i class="fab fa-github"></i>
+                    </a>
+                  </div>
+                  
+                  <div class="text-center mt-3">
+                    <small class="text-muted">
+                      By signing up, you agree to our 
+                      <a href="#" style="color: var(--accent-color);">Terms of Service</a> and 
+                      <a href="#" style="color: var(--accent-color);">Privacy Policy</a>
+                    </small>
+                  </div>
+                </div>
+              </div>
+              
+              <!-- Enhanced Register Form -->
+              <div class="tab-pane fade {% if active == 'register' %}show active{% endif %}" id="register" role="tabpanel">
+                <form method="post" class="needs-validation" novalidate enctype="multipart/form-data">
+                  {% csrf_token %}
+                  {{ register_form.non_field_errors }}
+                  
+                  <div class="row">
+                    <div class="col-md-6 mb-3">
+                      <div class="input-group">
+                        <span class="input-group-text" style="background: linear-gradient(135deg, var(--accent-color) 0%, #0056b3 100%); border: none; color: white;">
+                          <i class="fas fa-user"></i>
+                        </span>
+                        {{ register_form.first_name }}
+                        {{ register_form.first_name.errors }}
+                      </div>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                      <div class="input-group">
+                        <span class="input-group-text" style="background: linear-gradient(135deg, var(--accent-color) 0%, #0056b3 100%); border: none; color: white;">
+                          <i class="fas fa-user"></i>
+                        </span>
+                        {{ register_form.last_name }}
+                        {{ register_form.last_name.errors }}
+                      </div>
+                    </div>
+                  </div>
+                  
+                  {% for field in register_form.visible_fields %}
+                    {% if field.name not in 'first_name,last_name' %}
+                    <div class="mb-3">
+                      <div class="input-group">
+                        {% if 'email' in field.name %}
+                          <span class="input-group-text" style="background: linear-gradient(135deg, var(--accent-color) 0%, #0056b3 100%); border: none; color: white;">
+                            <i class="fas fa-envelope"></i>
+                          </span>
+                        {% elif 'password' in field.name %}
+                          <span class="input-group-text" style="background: linear-gradient(135deg, var(--accent-color) 0%, #0056b3 100%); border: none; color: white;">
+                            <i class="fas fa-lock"></i>
+                          </span>
+                        {% else %}
+                          <span class="input-group-text" style="background: linear-gradient(135deg, var(--accent-color) 0%, #0056b3 100%); border: none; color: white;">
+                            <i class="fas fa-user"></i>
+                          </span>
+                        {% endif %}
+                        {{ field }}
+                        {{ field.errors }}
+                      </div>
+                    </div>
+                    {% endif %}
+                  {% endfor %}
+                  
+                  <div class="mb-4">
+                    <div class="form-check">
+                      <input class="form-check-input" type="checkbox" id="terms" required>
+                      <label class="form-check-label" for="terms">
+                        I agree to the <a href="#" style="color: var(--accent-color);">Terms and Conditions</a> and <a href="#" style="color: var(--accent-color);">Privacy Policy</a>
+                      </label>
+                    </div>
+                  </div>
+                  
+                  <button type="submit" name="action" value="register" class="btn btn-appointment w-100 py-3 fw-bold" style="background: linear-gradient(135deg, var(--accent-color) 0%, #0056b3 100%); border: none; border-radius: 50px; font-size: 1.1rem; transition: all 0.3s ease; box-shadow: 0 4px 15px rgba(4, 158, 187, 0.3);">
+                    <i class="fas fa-user-plus me-2"></i>Create Account
+                  </button>
+                </form>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div> <!-- .appointment-form-wrapper -->
+  </div>
+</section>
+
+<style>
+/* Enhanced Authentication Styles */
+.auth-layout {
+  backdrop-filter: blur(10px);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+.auth-side-content {
+  position: relative;
+  overflow: hidden;
+}
+
+.pattern-dots {
+  background-image: radial-gradient(circle, rgba(255,255,255,0.1) 1px, transparent 1px);
+  background-size: 20px 20px;
+}
+
+.feature-icon {
+  width: 40px;
+  height: 40px;
+  background: rgba(255, 255, 255, 0.2);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  backdrop-filter: blur(10px);
+}
+
+.feature-item h6 {
+  color: white;
+  font-weight: 600;
+}
+
+.feature-item small {
+  color: rgba(255, 255, 255, 0.8);
+  font-size: 0.85rem;
+}
+
+.auth-header-icon {
+  margin-bottom: 1rem;
+}
+
+.icon-circle {
+  box-shadow: 0 10px 25px rgba(4, 158, 187, 0.3);
+  transition: all 0.3s ease;
+}
+
+.icon-circle:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 15px 35px rgba(4, 158, 187, 0.4);
+}
+
+.nav-pills .nav-link {
+  color: var(--default-color);
+  background: transparent;
+}
+
+.nav-pills .nav-link:hover {
+  background: rgba(4, 158, 187, 0.1);
+  color: var(--accent-color);
+}
+
+.nav-pills .nav-link.active {
+  background: linear-gradient(135deg, var(--accent-color) 0%, #0056b3 100%);
+  color: white;
+  box-shadow: 0 4px 15px rgba(4, 158, 187, 0.3);
+}
+
+.input-group .form-control {
+  border-left: none;
+  border-radius: 0 50px 50px 0;
+  padding: 12px 20px;
+  font-size: 1rem;
+  transition: all 0.3s ease;
+}
+
+.input-group .form-control:focus {
+  border-color: var(--accent-color);
+  box-shadow: 0 0 0 0.2rem rgba(4, 158, 187, 0.25);
+}
+
+.input-group-text {
+  border-radius: 50px 0 0 50px;
+  width: 50px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.btn-appointment:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 25px rgba(4, 158, 187, 0.4);
+}
+
+.form-check-input:checked {
+  background-color: var(--accent-color);
+  border-color: var(--accent-color);
+}
+
+.form-check-input:focus {
+  border-color: var(--accent-color);
+  box-shadow: 0 0 0 0.2rem rgba(4, 158, 187, 0.25);
+}
+
+.btn-outline-secondary:hover {
+  background-color: var(--accent-color);
+  border-color: var(--accent-color);
+  transform: translateY(-2px);
+}
+
+.social-btn {
+  transition: all 0.3s ease;
+  color: #6c757d;
+  border: 2px solid #dee2e6;
+}
+
+.social-btn:hover {
+  background-color: var(--accent-color);
+  border-color: var(--accent-color);
+  color: white;
+  transform: translateY(-2px);
+  box-shadow: 0 4px 15px rgba(4, 158, 187, 0.3);
+}
+
+.social-btn.google:hover {
+  background-color: #db4437;
+  border-color: #db4437;
+}
+
+.social-btn.facebook:hover {
+  background-color: #1877f2;
+  border-color: #1877f2;
+}
+
+.social-btn.github:hover {
+  background-color: #333;
+  border-color: #333;
+}
+
+/* Responsive adjustments */
+@media (max-width: 768px) {
+  .auth-layout {
+    margin: 1rem;
+    border-radius: 15px;
+  }
+  
+  .auth-form .card-body {
+    padding: 2rem 1.5rem;
+  }
+  
+  .auth-side-content {
+    padding: 2rem !important;
+  }
+}
+
+/* Animation for form elements */
+@keyframes fadeInUp {
+  from {
+    opacity: 0;
+    transform: translateY(30px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.auth-layout {
+  animation: fadeInUp 0.6s ease-out;
+}
+
+/* Error styling */
+.form-control.is-invalid {
+  border-color: #dc3545;
+}
+
+.invalid-feedback {
+  color: #dc3545;
+  font-size: 0.875rem;
+  margin-top: 0.25rem;
+}
+
+/* Success message styling */
+.alert {
+  border-radius: 10px;
+  border: none;
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+}
+
+.alert-success {
+  background: linear-gradient(135deg, #28a745 0%, #20c997 100%);
+  color: white;
+}
+
+.alert-danger {
+  background: linear-gradient(135deg, #dc3545 0%, #c82333 100%);
+  color: white;
+}
+</style>
+{% endblock %}

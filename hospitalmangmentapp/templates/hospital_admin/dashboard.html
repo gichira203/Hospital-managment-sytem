@@ -1,0 +1,370 @@
+{% extends 'hospital_admin/base.html' %}
+
+{% block title %}Dashboard - Hospital Admin{% endblock %}
+
+{% block content %}
+<!-- Page Header -->
+<div class="page-header">
+    <h1><i class="fas fa-tachometer-alt"></i> Dashboard</h1>
+    <p class="text-muted">Welcome back! Here's what's happening at your hospital today.</p>
+</div>
+
+<!-- Statistics Cards -->
+<div class="stats-grid">
+    <div class="stat-card">
+        <div class="stat-header">
+            <div class="stat-content">
+                <h3>{{ total_patients }}</h3>
+                <p>Total Patients</p>
+                <span class="stat-change positive">
+                    <i class="fas fa-arrow-up"></i> 12% from last month
+                </span>
+            </div>
+            <div class="stat-icon blue">
+                <i class="fas fa-users"></i>
+            </div>
+        </div>
+    </div>
+    
+    <div class="stat-card">
+        <div class="stat-header">
+            <div class="stat-content">
+                <h3>{{ total_doctors }}</h3>
+                <p>Total Doctors</p>
+                <span class="stat-change positive">
+                    <i class="fas fa-arrow-up"></i> 2 new this month
+                </span>
+            </div>
+            <div class="stat-icon green">
+                <i class="fas fa-user-md"></i>
+            </div>
+        </div>
+    </div>
+    
+    <div class="stat-card">
+        <div class="stat-header">
+            <div class="stat-content">
+                <h3>{{ appointments_today }}</h3>
+                <p>Appointments Today</p>
+                <span class="stat-change positive">
+                    <i class="fas fa-arrow-up"></i> 8% increase
+                </span>
+            </div>
+            <div class="stat-icon orange">
+                <i class="fas fa-calendar-check"></i>
+            </div>
+        </div>
+    </div>
+    
+    <div class="stat-card">
+        <div class="stat-header">
+            <div class="stat-content">
+                <h3>KES {{ total_revenue }}</h3>
+                <p>Total Revenue</p>
+                <span class="stat-change positive">
+                    <i class="fas fa-arrow-up"></i> 23% growth
+                </span>
+            </div>
+            <div class="stat-icon red">
+                <i class="fas fa-dollar-sign"></i>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Charts Section -->
+<div class="charts-grid">
+    <!-- Monthly Appointments Chart -->
+    <div class="chart-card">
+        <div class="chart-header">
+            <h5 class="chart-title">Monthly Appointments</h5>
+            <div class="chart-options">
+                <button class="chart-option active" data-period="6months">6 Months</button>
+                <button class="chart-option" data-period="1year">1 Year</button>
+            </div>
+        </div>
+        <div class="chart-container">
+            <canvas id="monthlyAppointmentsChart" 
+                    data-chart-data="{{ monthly_appointments }}"
+                    data-chart-labels="{{ monthly_labels }}"></canvas>
+        </div>
+    </div>
+    
+    <!-- Revenue Overview Chart -->
+    <div class="chart-card">
+        <div class="chart-header">
+            <h5 class="chart-title">Revenue Overview</h5>
+            <div class="chart-options">
+                <button class="chart-option active" data-period="6months">6 Months</button>
+                <button class="chart-option" data-period="1year">1 Year</button>
+            </div>
+        </div>
+        <div class="chart-container">
+            <canvas id="revenueChart" 
+                    data-chart-data="{{ monthly_revenue }}"
+                    data-chart-labels="{{ monthly_labels }}"></canvas>
+        </div>
+    </div>
+</div>
+
+<!-- Recent Activities and Department Stats -->
+<div class="row">
+    <!-- Recent Appointments -->
+    <div class="col-lg-8">
+        <div class="table-card">
+            <div class="table-header">
+                <h5 class="table-title">Recent Appointments</h5>
+                <div class="table-actions">
+                    <div class="search-box">
+                        <input type="text" placeholder="Search appointments...">
+                        <i class="fas fa-search"></i>
+                    </div>
+                    <a href="{% url 'hospital_admin:appointments' %}" class="btn btn-primary btn-sm">
+                        View All
+                    </a>
+                </div>
+            </div>
+            
+            <div class="table-responsive">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Patient</th>
+                            <th>Doctor</th>
+                            <th>Department</th>
+                            <th>Date</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for appointment in recent_appointments %}
+                        <tr>
+                            <td>
+                                <div class="d-flex align-items-center">
+                                    <div class="avatar-sm bg-primary text-white rounded-circle me-2">
+                                        {{ appointment.patient_name|first|upper }}
+                                    </div>
+                                    <div>
+                                        <div class="fw-medium">{{ appointment.patient_name }}</div>
+                                        <small class="text-muted">{{ appointment.patient_email }}</small>
+                                    </div>
+                                </div>
+                            </td>
+                            <td>{{ appointment.doctor.name }}</td>
+                            <td>{{ appointment.department.name }}</td>
+                            <td>{{ appointment.appointment_date|date:"M d, Y H:i" }}</td>
+                            <td>
+                                <span class="badge badge-{{ appointment.status }}">
+                                    {{ appointment.get_status_display }}
+                                </span>
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="5" class="text-center text-muted py-4">
+                                No recent appointments found
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Department Statistics -->
+    <div class="col-lg-4">
+        <div class="table-card">
+            <div class="table-header">
+                <h5 class="table-title">Top Departments</h5>
+                <a href="{% url 'hospital_admin:doctors' %}" class="btn btn-secondary btn-sm">
+                    View All
+                </a>
+            </div>
+            
+            <div class="dept-stats">
+                {% for dept in dept_stats %}
+                <div class="dept-item">
+                    <div class="dept-info">
+                        <h6>{{ dept.name }}</h6>
+                        <p class="text-muted mb-0">{{ dept.doctor_count }} doctors</p>
+                    </div>
+                    <div class="dept-appointments">
+                        <span class="badge badge-primary">{{ dept.appointment_count }}</span>
+                        <small class="text-muted">appointments</small>
+                    </div>
+                </div>
+                {% empty %}
+                <div class="text-center text-muted py-4">
+                    No department data available
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+        
+        <!-- Quick Actions -->
+        <div class="table-card mt-3">
+            <div class="table-header">
+                <h5 class="table-title">Quick Actions</h5>
+            </div>
+            
+            <div class="quick-actions">
+                <a href="{% url 'hospital_admin:appointments' %}" class="btn btn-primary w-100 mb-2">
+                    <i class="fas fa-plus"></i> New Appointment
+                </a>
+                <a href="{% url 'hospital_admin:patients' %}" class="btn btn-secondary w-100 mb-2">
+                    <i class="fas fa-user-plus"></i> Register Patient
+                </a>
+                <a href="{% url 'hospital_admin:billing' %}" class="btn btn-success w-100">
+                    <i class="fas fa-file-invoice"></i> Generate Bill
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Recent Patients -->
+<div class="row mt-4">
+    <div class="col-12">
+        <div class="table-card">
+            <div class="table-header">
+                <h5 class="table-title">Recent Patients</h5>
+                <div class="table-actions">
+                    <div class="search-box">
+                        <input type="text" placeholder="Search patients...">
+                        <i class="fas fa-search"></i>
+                    </div>
+                    <a href="{% url 'hospital_admin:patients' %}" class="btn btn-primary btn-sm">
+                        View All
+                    </a>
+                </div>
+            </div>
+            
+            <div class="table-responsive">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Patient Name</th>
+                            <th>Email</th>
+                            <th>Phone</th>
+                            <th>Last Visit</th>
+                            <th>Total Visits</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for patient in recent_patients %}
+                        <tr>
+                            <td>
+                                <div class="d-flex align-items-center">
+                                    <div class="avatar-sm bg-success text-white rounded-circle me-2">
+                                        {{ patient.patient_name|first|upper }}
+                                    </div>
+                                    <strong>{{ patient.patient_name }}</strong>
+                                </div>
+                            </td>
+                            <td>{{ patient.patient_email }}</td>
+                            <td>{{ patient.patient_phone|default:"Not provided" }}</td>
+                            <td>{{ patient.last_visit|date:"M d, Y" }}</td>
+                            <td>
+                                <span class="badge badge-info">{{ patient.appointment_count }}</span>
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="5" class="text-center text-muted py-4">
+                                No recent patients found
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Chart period options
+    const chartOptions = document.querySelectorAll('.chart-option');
+    chartOptions.forEach(option => {
+        option.addEventListener('click', function() {
+            // Remove active class from all options in the same chart
+            this.parentElement.querySelectorAll('.chart-option').forEach(opt => {
+                opt.classList.remove('active');
+            });
+            this.classList.add('active');
+            
+            // Here you would typically fetch new data based on the selected period
+            const period = this.dataset.period;
+            console.log('Selected period:', period);
+        });
+    });
+    
+    // Initialize tooltips
+    const tooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'));
+    tooltipTriggerList.map(function (tooltipTriggerEl) {
+        return new bootstrap.Tooltip(tooltipTriggerEl);
+    });
+});
+</script>
+
+<style>
+/* Additional styles for dashboard */
+.avatar-sm {
+    width: 32px;
+    height: 32px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.8rem;
+    font-weight: 600;
+}
+
+.dept-stats {
+    max-height: 300px;
+    overflow-y: auto;
+}
+
+.dept-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 15px 0;
+    border-bottom: 1px solid var(--border-color);
+}
+
+.dept-item:last-child {
+    border-bottom: none;
+}
+
+.dept-appointments {
+    text-align: right;
+}
+
+.quick-actions .btn {
+    border-radius: 8px;
+    padding: 12px;
+    font-weight: 500;
+}
+
+.page-header {
+    margin-bottom: 30px;
+}
+
+.page-header h1 {
+    font-size: 2rem;
+    font-weight: 700;
+    color: var(--text-primary);
+    margin-bottom: 8px;
+}
+
+.page-header p {
+    font-size: 1rem;
+    color: var(--text-secondary);
+    margin: 0;
+}
+</style>
+{% endblock %}

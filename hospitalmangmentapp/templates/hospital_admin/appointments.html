@@ -1,0 +1,213 @@
+{% extends 'hospital_admin/base.html' %}
+
+{% block title %}Appointments - Hospital Admin{% endblock %}
+
+{% block content %}
+<!-- Page Header -->
+<div class="page-header">
+    <h1><i class="fas fa-calendar-check"></i> Appointments Management</h1>
+    <p class="text-muted">Manage patient appointments and schedules</p>
+</div>
+
+<!-- Filter Section -->
+<div class="table-card mb-4">
+    <div class="table-header">
+        <h5 class="table-title">Filter Appointments</h5>
+    </div>
+    <form method="GET" class="row g-3">
+        <div class="col-md-3">
+            <select name="status" class="form-select">
+                <option value="">All Status</option>
+                <option value="pending" {% if status_filter == 'pending' %}selected{% endif %}>Pending</option>
+                <option value="confirmed" {% if status_filter == 'confirmed' %}selected{% endif %}>Confirmed</option>
+                <option value="completed" {% if status_filter == 'completed' %}selected{% endif %}>Completed</option>
+                <option value="cancelled" {% if status_filter == 'cancelled' %}selected{% endif %}>Cancelled</option>
+            </select>
+        </div>
+        <div class="col-md-3">
+            <select name="date" class="form-select">
+                <option value="">All Dates</option>
+                <option value="today" {% if date_filter == 'today' %}selected{% endif %}>Today</option>
+                <option value="week" {% if date_filter == 'week' %}selected{% endif %}>This Week</option>
+                <option value="month" {% if date_filter == 'month' %}selected{% endif %}>This Month</option>
+            </select>
+        </div>
+        <div class="col-md-3">
+            <select name="doctor" class="form-select">
+                <option value="">All Doctors</option>
+                {% for doctor in doctors %}
+                <option value="{{ doctor.id }}" {% if doctor_filter == doctor.id|stringformat:"s" %}selected{% endif %}>
+                    Dr. {{ doctor.name }}
+                </option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="col-md-3">
+            <div class="search-box">
+                <input type="text" name="search" value="{{ search_query }}" placeholder="Search patients...">
+                <i class="fas fa-search"></i>
+            </div>
+        </div>
+        <div class="col-12">
+            <button type="submit" class="btn btn-primary">Apply Filters</button>
+            <a href="{% url 'hospital_admin:appointments' %}" class="btn btn-secondary">Clear</a>
+        </div>
+    </form>
+</div>
+
+<!-- Appointments Table -->
+<div class="table-card">
+    <div class="table-header">
+        <h5 class="table-title">All Appointments</h5>
+        <div class="table-actions">
+            <button class="btn btn-primary btn-sm">
+                <i class="fas fa-plus"></i> New Appointment
+            </button>
+            <button class="btn btn-success btn-sm">
+                <i class="fas fa-download"></i> Export
+            </button>
+        </div>
+    </div>
+    
+    <div class="table-responsive">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>Patient</th>
+                    <th>Doctor</th>
+                    <th>Department</th>
+                    <th>Date & Time</th>
+                    <th>Reason</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for appointment in appointments %}
+                <tr>
+                    <td>
+                        <div class="d-flex align-items-center">
+                            <div class="avatar-sm bg-primary text-white rounded-circle me-3">
+                                {{ appointment.patient_name|first|upper }}
+                            </div>
+                            <div>
+                                <div class="fw-medium">{{ appointment.patient_name }}</div>
+                                <small class="text-muted">{{ appointment.patient_email }}</small>
+                            </div>
+                        </div>
+                    </td>
+                    <td>
+                        <div class="d-flex align-items-center">
+                            <div class="avatar-sm bg-success text-white rounded-circle me-2">
+                                {{ appointment.doctor.name|first|upper }}
+                            </div>
+                            <div>Dr. {{ appointment.doctor.name }}</div>
+                        </div>
+                    </td>
+                    <td>
+                        <span class="badge badge-primary">{{ appointment.department.name }}</span>
+                    </td>
+                    <td>{{ appointment.appointment_date|date:"M d, Y H:i" }}</td>
+                    <td>{{ appointment.reason|truncatechars:30 }}</td>
+                    <td>
+                        <span class="badge badge-{{ appointment.status }}">
+                            {{ appointment.get_status_display }}
+                        </span>
+                    </td>
+                    <td>
+                        <div class="btn-group" role="group">
+                            <button class="btn btn-sm btn-outline-primary" title="View Details">
+                                <i class="fas fa-eye"></i>
+                            </button>
+                            <button class="btn btn-sm btn-outline-success" title="Confirm">
+                                <i class="fas fa-check"></i>
+                            </button>
+                            <button class="btn btn-sm btn-outline-warning" title="Reschedule">
+                                <i class="fas fa-calendar-alt"></i>
+                            </button>
+                            <button class="btn btn-sm btn-outline-danger" title="Cancel">
+                                <i class="fas fa-times"></i>
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="7" class="text-center text-muted py-4">
+                        <i class="fas fa-calendar-check fa-3x mb-3 text-muted"></i>
+                        <p>No appointments found</p>
+                        <button class="btn btn-primary">
+                            <i class="fas fa-plus"></i> Schedule First Appointment
+                        </button>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- Today's Schedule -->
+<div class="row mt-4">
+    <div class="col-md-8">
+        <div class="table-card">
+            <div class="table-header">
+                <h5 class="table-title">Today's Schedule</h5>
+            </div>
+            <div class="schedule-timeline">
+                <!-- Timeline items would go here -->
+                <div class="text-center text-muted py-4">
+                    <i class="fas fa-calendar-day fa-3x mb-3"></i>
+                    <p>Today's schedule will appear here</p>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="table-card">
+            <div class="table-header">
+                <h5 class="table-title">Quick Stats</h5>
+            </div>
+            <div class="stats-compact">
+                <div class="stat-item">
+                    <span class="stat-label">Today:</span>
+                    <span class="stat-value">{{ appointments|length }}</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-label">Pending:</span>
+                    <span class="stat-value text-warning">{{ pending_appointments }}</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-label">Confirmed:</span>
+                    <span class="stat-value text-success">{{ confirmed_appointments }}</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-label">Completed:</span>
+                    <span class="stat-value text-info">{{ completed_appointments }}</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+<style>
+.stats-compact .stat-item {
+    display: flex;
+    justify-content: space-between;
+    padding: 10px 0;
+    border-bottom: 1px solid var(--border-color);
+}
+
+.stats-compact .stat-item:last-child {
+    border-bottom: none;
+}
+
+.stat-label {
+    color: var(--text-secondary);
+}
+
+.stat-value {
+    font-weight: 600;
+}
+</style>

@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Debug Test</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; }
+        .debug { background: #f0f0f0; padding: 10px; margin: 10px 0; border-radius: 5px; }
+        .success { background: #d4edda; color: #155724; }
+        .error { background: #f8d7da; color: #721c24; }
+    </style>
+</head>
+<body>
+    <h1>Django Application Debug Test</h1>
+    
+    <div class="debug">
+        <h3>Server Status Check</h3>
+        <p>Testing if Django server is responding...</p>
+        <div id="server-status">Checking...</div>
+    </div>
+    
+    <div class="debug">
+        <h3>Static Files Check</h3>
+        <p>Testing if static files are loading...</p>
+        <div id="static-status">Checking...</div>
+    </div>
+    
+    <div class="debug">
+        <h3>JavaScript Libraries Check</h3>
+        <p>Testing if required JS libraries are available...</p>
+        <div id="js-status">Checking...</div>
+    </div>
+
+    <script>
+        // Test server connectivity
+        fetch('http://localhost:8001/')
+            .then(response => {
+                document.getElementById('server-status').innerHTML = 
+                    '<span class="success">✅ Server responding (HTTP ' + response.status + ')</span>';
+            })
+            .catch(error => {
+                document.getElementById('server-status').innerHTML = 
+                    '<span class="error">❌ Server error: ' + error.message + '</span>';
+            });
+        
+        // Test static files
+        const cssTest = new Image();
+        cssTest.onload = function() {
+            document.getElementById('static-status').innerHTML = 
+                '<span class="success">✅ Static files loading correctly</span>';
+        };
+        cssTest.onerror = function() {
+            document.getElementById('static-status').innerHTML = 
+                '<span class="error">❌ Static files not loading</span>';
+        };
+        cssTest.src = 'http://localhost:8001/static/css/main.css';
+        
+        // Test JavaScript libraries
+        setTimeout(() => {
+            const checks = [];
+            
+            // Check for common libraries
+            if (typeof window.jQuery !== 'undefined') {
+                checks.push('✅ jQuery');
+            } else {
+                checks.push('❌ jQuery missing');
+            }
+            
+            if (typeof window.Bootstrap !== 'undefined') {
+                checks.push('✅ Bootstrap');
+            } else {
+                checks.push('❌ Bootstrap missing');
+            }
+            
+            if (typeof window.AOS !== 'undefined') {
+                checks.push('✅ AOS');
+            } else {
+                checks.push('❌ AOS missing');
+            }
+            
+            if (typeof window.Swiper !== 'undefined') {
+                checks.push('✅ Swiper');
+            } else {
+                checks.push('❌ Swiper missing');
+            }
+            
+            if (typeof window.Isotope !== 'undefined') {
+                checks.push('✅ Isotope');
+            } else {
+                checks.push('❌ Isotope missing');
+            }
+            
+            if (typeof window.GLightbox !== 'undefined') {
+                checks.push('✅ GLightbox');
+            } else {
+                checks.push('❌ GLightbox missing');
+            }
+            
+            document.getElementById('js-status').innerHTML = checks.join('<br>');
+        }, 1000);
+    </script>
+</body>
+</html>

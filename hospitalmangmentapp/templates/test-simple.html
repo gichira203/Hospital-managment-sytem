@@ -1,0 +1,40 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta content="width=device-width, initial-scale=1.0" name="viewport">
+    <title>Simple Test - Hospital Management</title>
+    <link href="{% static 'vendor/bootstrap/css/bootstrap.min.css' %}" rel="stylesheet">
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; }
+        .test-section { background: #f8f9fa; padding: 30px; border-radius: 10px; margin: 20px 0; }
+        .success { color: #28a745; font-weight: bold; }
+        .btn { background: #007bff; color: white; padding: 10px 20px; border: none; border-radius: 5px; cursor: pointer; }
+    </style>
+</head>
+<body>
+    <div class="test-section">
+        <h1>Simple Test Page</h1>
+        <p class="success">✅ Django template loading correctly</p>
+        <p>Static files working: {% static 'css/main.css' %}</p>
+        <p>URL generation: {% url 'index' %}</p>
+        <button class="btn" onclick="testJS()">Test JavaScript</button>
+        <div id="js-result"></div>
+    </div>
+
+    <script>
+        function testJS() {
+            document.getElementById('js-result').innerHTML = '✅ JavaScript working correctly';
+        }
+        
+        // Test preloader functionality
+        window.addEventListener('load', () => {
+            const preloader = document.querySelector('#preloader');
+            if (preloader) {
+                preloader.style.display = 'none';
+            }
+        });
+    </script>
+</body>
+</html>

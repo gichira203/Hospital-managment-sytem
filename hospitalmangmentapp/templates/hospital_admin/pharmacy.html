@@ -1,0 +1,338 @@
+{% extends 'hospital_admin/base.html' %}
+
+{% block title %}Pharmacy - Hospital Admin{% endblock %}
+
+{% block content %}
+<!-- Page Header -->
+<div class="page-header">
+    <h1><i class="fas fa-pills"></i> Pharmacy Management</h1>
+    <p class="text-muted">Manage medicines, inventory, and prescriptions</p>
+</div>
+
+<!-- Inventory Summary -->
+<div class="stats-grid">
+    <div class="stat-card">
+        <div class="stat-header">
+            <div class="stat-content">
+                <h3>{{ medicines|length }}</h3>
+                <p>Total Medicines</p>
+            </div>
+            <div class="stat-icon blue">
+                <i class="fas fa-pills"></i>
+            </div>
+        </div>
+    </div>
+    
+    <div class="stat-card">
+        <div class="stat-header">
+            <div class="stat-content">
+                <h3>KES {{ total_inventory_value }}</h3>
+                <p>Inventory Value</p>
+            </div>
+            <div class="stat-icon green">
+                <i class="fas fa-box"></i>
+            </div>
+        </div>
+    </div>
+    
+    <div class="stat-card">
+        <div class="stat-header">
+            <div class="stat-content">
+                <h3>23</h3>
+                <p>Low Stock Items</p>
+                <span class="stat-change negative">
+                    <i class="fas fa-exclamation-triangle"></i> Reorder needed
+                </span>
+            </div>
+            <div class="stat-icon orange">
+                <i class="fas fa-exclamation-triangle"></i>
+            </div>
+        </div>
+    </div>
+    
+    <div class="stat-card">
+        <div class="stat-header">
+            <div class="stat-content">
+                <h3>156</h3>
+                <p>Prescriptions Today</p>
+            </div>
+            <div class="stat-icon red">
+                <i class="fas fa-file-medical"></i>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Filter Section -->
+<div class="table-card mb-4">
+    <div class="table-header">
+        <h5 class="table-title">Filter Medicines</h5>
+    </div>
+    <form method="GET" class="row g-3">
+        <div class="col-md-4">
+            <select name="department" class="form-select">
+                <option value="">All Departments</option>
+                {% for dept in departments %}
+                <option value="{{ dept.id }}" {% if department_filter == dept.id|stringformat:"s" %}selected{% endif %}>
+                    {{ dept.name }}
+                </option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="col-md-4">
+            <select class="form-select">
+                <option value="">All Categories</option>
+                <option value="antibiotics">Antibiotics</option>
+                <option value="painkillers">Painkillers</option>
+                <option value="vitamins">Vitamins</option>
+                <option value="chronic">Chronic Medications</option>
+            </select>
+        </div>
+        <div class="col-md-4">
+            <div class="search-box">
+                <input type="text" name="search" value="{{ search_query }}" placeholder="Search medicines...">
+                <i class="fas fa-search"></i>
+            </div>
+        </div>
+        <div class="col-12">
+            <button type="submit" class="btn btn-primary">Apply Filters</button>
+            <a href="{% url 'hospital_admin:pharmacy' %}" class="btn btn-secondary">Clear</a>
+        </div>
+    </form>
+</div>
+
+<!-- Medicines Table -->
+<div class="table-card">
+    <div class="table-header">
+        <h5 class="table-title">Medicine Inventory</h5>
+        <div class="table-actions">
+            <button class="btn btn-primary btn-sm">
+                <i class="fas fa-plus"></i> Add Medicine
+            </button>
+            <button class="btn btn-success btn-sm">
+                <i class="fas fa-download"></i> Export
+            </button>
+        </div>
+    </div>
+    
+    <div class="table-responsive">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>Medicine Name</th>
+                    <th>Category</th>
+                    <th>Department</th>
+                    <th>Unit Price</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for medicine in medicines %}
+                <tr>
+                    <td>
+                        <div class="d-flex align-items-center">
+                            <div class="avatar-sm bg-info text-white rounded-circle me-3">
+                                <i class="fas fa-pills"></i>
+                            </div>
+                            <div>
+                                <div class="fw-medium">{{ medicine.name }}</div>
+                                <small class="text-muted">{{ medicine.description|truncatechars:40 }}</small>
+                            </div>
+                        </div>
+                    </td>
+                    <td>
+                        <span class="badge badge-primary">General</span>
+                    </td>
+                    <td>
+                        <span class="badge badge-secondary">{{ medicine.department.name }}</span>
+                    </td>
+                    <td>
+                        <strong>KES {{ medicine.price }}</strong>
+                    </td>
+                    <td>
+                        <strong>KES {{ medicine.price }}</strong>
+                    </td>
+                    <td>
+                        {% if medicine.price > 100 %}
+                        <span class="badge badge-success">Available</span>
+                        {% elif medicine.price > 50 %}
+                        <span class="badge badge-warning">Limited</span>
+                        {% else %}
+                        <span class="badge badge-danger">Out of Stock</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        <div class="btn-group" role="group">
+                            <button class="btn btn-sm btn-outline-primary" title="View Details">
+                                <i class="fas fa-eye"></i>
+                            </button>
+                            <button class="btn btn-sm btn-outline-success" title="Update Stock">
+                                <i class="fas fa-plus"></i>
+                            </button>
+                            <button class="btn btn-sm btn-outline-warning" title="Edit">
+                                <i class="fas fa-edit"></i>
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="8" class="text-center text-muted py-4">
+                        <i class="fas fa-pills fa-3x mb-3 text-muted"></i>
+                        <p>No medicines found</p>
+                        <button class="btn btn-primary">
+                            <i class="fas fa-plus"></i> Add First Medicine
+                        </button>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- Recent Prescriptions -->
+<div class="row mt-4">
+    <div class="col-md-8">
+        <div class="table-card">
+            <div class="table-header">
+                <h5 class="table-title">Recent Prescriptions</h5>
+                <button class="btn btn-primary btn-sm">
+                    <i class="fas fa-plus"></i> New Prescription
+                </button>
+            </div>
+            <div class="prescription-list">
+                <div class="prescription-item">
+                    <div class="prescription-info">
+                        <h6>Prescription #001</h6>
+                        <p class="text-muted mb-0">John Doe - Amoxicillin 500mg</p>
+                    </div>
+                    <div class="prescription-status">
+                        <span class="badge badge-success">Dispensed</span>
+                        <small class="text-muted ms-2">2 hours ago</small>
+                    </div>
+                </div>
+                <div class="prescription-item">
+                    <div class="prescription-info">
+                        <h6>Prescription #002</h6>
+                        <p class="text-muted mb-0">Jane Smith - Paracetamol 1g</p>
+                    </div>
+                    <div class="prescription-status">
+                        <span class="badge badge-warning">Pending</span>
+                        <small class="text-muted ms-2">3 hours ago</small>
+                    </div>
+                </div>
+                <div class="prescription-item">
+                    <div class="prescription-info">
+                        <h6>Prescription #003</h6>
+                        <p class="text-muted mb-0">Mike Johnson - Vitamin D3</p>
+                    </div>
+                    <div class="prescription-status">
+                        <span class="badge badge-success">Dispensed</span>
+                        <small class="text-muted ms-2">5 hours ago</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="table-card">
+            <div class="table-header">
+                <h5 class="table-title">Top Selling Medicines</h5>
+            </div>
+            <div class="top-medicines">
+                <div class="medicine-rank">
+                    <span class="rank">1</span>
+                    <div class="medicine-info">
+                        <h6>Amoxicillin</h6>
+                        <small class="text-muted">245 units this month</small>
+                    </div>
+                </div>
+                <div class="medicine-rank">
+                    <span class="rank">2</span>
+                    <div class="medicine-info">
+                        <h6>Paracetamol</h6>
+                        <small class="text-muted">198 units this month</small>
+                    </div>
+                </div>
+                <div class="medicine-rank">
+                    <span class="rank">3</span>
+                    <div class="medicine-info">
+                        <h6>Ibuprofen</h6>
+                        <small class="text-muted">156 units this month</small>
+                    </div>
+                </div>
+                <div class="medicine-rank">
+                    <span class="rank">4</span>
+                    <div class="medicine-info">
+                        <h6>Vitamin C</h6>
+                        <small class="text-muted">134 units this month</small>
+                    </div>
+                </div>
+                <div class="medicine-rank">
+                    <span class="rank">5</span>
+                    <div class="medicine-info">
+                        <h6>Antihistamine</h6>
+                        <small class="text-muted">98 units this month</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+<style>
+.stock-info {
+    display: flex;
+    align-items: baseline;
+    gap: 4px;
+}
+
+.prescription-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 15px 0;
+    border-bottom: 1px solid var(--border-color);
+}
+
+.prescription-item:last-child {
+    border-bottom: none;
+}
+
+.medicine-rank {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    padding: 12px 0;
+    border-bottom: 1px solid var(--border-color);
+}
+
+.medicine-rank:last-child {
+    border-bottom: none;
+}
+
+.rank {
+    width: 30px;
+    height: 30px;
+    background: var(--primary-blue);
+    color: white;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 600;
+    font-size: 0.9rem;
+}
+
+.medicine-info h6 {
+    margin: 0;
+    font-size: 0.95rem;
+}
+
+.medicine-info small {
+    font-size: 0.8rem;
+}
+</style>

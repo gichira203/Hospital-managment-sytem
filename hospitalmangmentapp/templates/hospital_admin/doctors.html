@@ -1,0 +1,124 @@
+{% extends 'hospital_admin/base.html' %}
+
+{% block title %}Doctors - Hospital Admin{% endblock %}
+
+{% block content %}
+<!-- Page Header -->
+<div class="page-header">
+    <h1><i class="fas fa-user-md"></i> Doctors Management</h1>
+    <p class="text-muted">Manage hospital doctors and their schedules</p>
+</div>
+
+<!-- Doctors Table -->
+<div class="table-card">
+    <div class="table-header">
+        <h5 class="table-title">All Doctors</h5>
+        <div class="table-actions">
+            <select class="filter-dropdown" name="department" onchange="this.form.submit()">
+                <option value="">All Departments</option>
+                {% for dept in departments %}
+                <option value="{{ dept.id }}" {% if department_filter == dept.id|stringformat:"s" %}selected{% endif %}>
+                    {{ dept.name }}
+                </option>
+                {% endfor %}
+            </select>
+            <div class="search-box">
+                <input type="text" name="search" value="{{ search_query }}" placeholder="Search doctors...">
+                <i class="fas fa-search"></i>
+            </div>
+            <button class="btn btn-primary btn-sm">
+                <i class="fas fa-plus"></i> Add Doctor
+            </button>
+        </div>
+    </div>
+    
+    <div class="table-responsive">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>Doctor</th>
+                    <th>Department</th>
+                    <th>Specialization</th>
+                    <th>Email</th>
+                    <th>Phone</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for doctor in doctors %}
+                <tr>
+                    <td>
+                        <div class="d-flex align-items-center">
+                            <div class="avatar-sm bg-success text-white rounded-circle me-3">
+                                {{ doctor.name|first|upper }}
+                            </div>
+                            <div>
+                                <div class="fw-medium">{{ doctor.name }}</div>
+                                {% if doctor.qualification %}
+                                <small class="text-muted">{{ doctor.qualification }}</small>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </td>
+                    <td>
+                        <span class="badge badge-primary">{{ doctor.department.name }}</span>
+                    </td>
+                    <td>{{ doctor.specialization|default:"General" }}</td>
+                    <td>{{ doctor.email|default:"Not provided" }}</td>
+                    <td>{{ doctor.phone|default:"Not provided" }}</td>
+                    <td>
+                        {% if doctor.available %}
+                        <span class="badge badge-success">Available</span>
+                        {% else %}
+                        <span class="badge badge-danger">Unavailable</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        <div class="btn-group" role="group">
+                            <button class="btn btn-sm btn-outline-primary" title="View Profile">
+                                <i class="fas fa-eye"></i>
+                            </button>
+                            <button class="btn btn-sm btn-outline-success" title="View Schedule">
+                                <i class="fas fa-calendar"></i>
+                            </button>
+                            <button class="btn btn-sm btn-outline-warning" title="Edit">
+                                <i class="fas fa-edit"></i>
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="7" class="text-center text-muted py-4">
+                        <i class="fas fa-user-md fa-3x mb-3 text-muted"></i>
+                        <p>No doctors found</p>
+                        <button class="btn btn-primary">
+                            <i class="fas fa-plus"></i> Add First Doctor
+                        </button>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- Department Statistics -->
+<div class="stats-grid mt-4">
+    {% for dept in departments %}
+    <div class="stat-card">
+        <div class="stat-header">
+            <div class="stat-content">
+                <h3>{{ dept.doctor_set.count }}</h3>
+                <p>{{ dept.name }}</p>
+                <small class="text-muted">{{ dept.doctor_set.filter|length }} doctors</small>
+            </div>
+            <div class="stat-icon blue">
+                <i class="fas fa-stethoscope"></i>
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% endblock %}

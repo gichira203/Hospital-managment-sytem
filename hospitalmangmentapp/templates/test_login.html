@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Login Test</title>
+</head>
+<body>
+    <h1>Login Test Page</h1>
+    
+    <h2>Test Login Forms</h2>
+    
+    <form action="/login/" method="post">
+        {% csrf_token %}
+        <h3>Hospital Admin Login</h3>
+        <p>Username: admin, Password: root</p>
+        <input type="text" name="username" value="admin" readonly>
+        <input type="password" name="password" value="root" readonly>
+        <button type="submit">Login as Hospital Admin</button>
+    </form>
+    
+    <br><br>
+    
+    <form action="/login/" method="post">
+        {% csrf_token %}
+        <h3>Super User Login</h3>
+        <p>Username: prudence, Password: karugi</p>
+        <input type="text" name="username" value="prudence" readonly>
+        <input type="password" name="password" value="karugi" readonly>
+        <button type="submit">Login as Super User</button>
+    </form>
+    
+    <br>
+    <a href="/login/">Go to Login Page</a>
+    <br>
+    <a href="/">Go to Homepage</a>
+</body>
+</html>

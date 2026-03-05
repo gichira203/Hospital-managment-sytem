@@ -1,0 +1,294 @@
+{% extends 'hospital_admin/base.html' %}
+
+{% block title %}Billing - Hospital Admin{% endblock %}
+
+{% block content %}
+<!-- Page Header -->
+<div class="page-header">
+    <h1><i class="fas fa-file-invoice-dollar"></i> Billing Management</h1>
+    <p class="text-muted">Manage payments, invoices, and billing records</p>
+</div>
+
+<!-- Revenue Summary -->
+<div class="stats-grid">
+    <div class="stat-card">
+        <div class="stat-header">
+            <div class="stat-content">
+                <h3>KES {{ total_revenue }}</h3>
+                <p>Total Revenue</p>
+                <span class="stat-change positive">
+                    <i class="fas fa-arrow-up"></i> 23% growth
+                </span>
+            </div>
+            <div class="stat-icon green">
+                <i class="fas fa-dollar-sign"></i>
+            </div>
+        </div>
+    </div>
+    
+    <div class="stat-card">
+        <div class="stat-header">
+            <div class="stat-content">
+                <h3>KES {{ pending_amount }}</h3>
+                <p>Pending Amount</p>
+                <span class="stat-change negative">
+                    <i class="fas fa-arrow-up"></i> 5 pending
+                </span>
+            </div>
+            <div class="stat-icon orange">
+                <i class="fas fa-clock"></i>
+            </div>
+        </div>
+    </div>
+    
+    <div class="stat-card">
+        <div class="stat-header">
+            <div class="stat-content">
+                <h3>{{ payments|length }}</h3>
+                <p>Total Transactions</p>
+            </div>
+            <div class="stat-icon blue">
+                <i class="fas fa-receipt"></i>
+            </div>
+        </div>
+    </div>
+    
+    <div class="stat-card">
+        <div class="stat-header">
+            <div class="stat-content">
+                <h3>KES 45,000</h3>
+                <p>Today's Revenue</p>
+                <span class="stat-change positive">
+                    <i class="fas fa-arrow-up"></i> 12% increase
+                </span>
+            </div>
+            <div class="stat-icon red">
+                <i class="fas fa-chart-line"></i>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Filter Section -->
+<div class="table-card mb-4">
+    <div class="table-header">
+        <h5 class="table-title">Filter Payments</h5>
+    </div>
+    <form method="GET" class="row g-3">
+        <div class="col-md-4">
+            <select name="status" class="form-select">
+                <option value="">All Status</option>
+                <option value="paid" {% if status_filter == 'paid' %}selected{% endif %}>Paid</option>
+                <option value="pending" {% if status_filter == 'pending' %}selected{% endif %}>Pending</option>
+                <option value="failed" {% if status_filter == 'failed' %}selected{% endif %}>Failed</option>
+            </select>
+        </div>
+        <div class="col-md-4">
+            <select name="date" class="form-select">
+                <option value="">All Dates</option>
+                <option value="today" {% if date_filter == 'today' %}selected{% endif %}>Today</option>
+                <option value="week" {% if date_filter == 'week' %}selected{% endif %}>This Week</option>
+                <option value="month" {% if date_filter == 'month' %}selected{% endif %}>This Month</option>
+            </select>
+        </div>
+        <div class="col-md-4">
+            <button type="submit" class="btn btn-primary">Apply Filters</button>
+            <a href="{% url 'hospital_admin:billing' %}" class="btn btn-secondary">Clear</a>
+        </div>
+    </form>
+</div>
+
+<!-- Payments Table -->
+<div class="table-card">
+    <div class="table-header">
+        <h5 class="table-title">Payment Records</h5>
+        <div class="table-actions">
+            <button class="btn btn-primary btn-sm">
+                <i class="fas fa-plus"></i> Generate Invoice
+            </button>
+            <button class="btn btn-success btn-sm">
+                <i class="fas fa-download"></i> Export
+            </button>
+        </div>
+    </div>
+    
+    <div class="table-responsive">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>Invoice #</th>
+                    <th>Patient</th>
+                    <th>Service</th>
+                    <th>Amount</th>
+                    <th>Status</th>
+                    <th>Date</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for payment in payments %}
+                <tr>
+                    <td>
+                        <strong>#{{ payment.id|stringformat:"06d" }}</strong>
+                    </td>
+                    <td>
+                        <div class="d-flex align-items-center">
+                            <div class="avatar-sm bg-primary text-white rounded-circle me-2">
+                                {{ payment.appointment.patient_name|first|upper }}
+                            </div>
+                            <div>
+                                <div class="fw-medium">{{ payment.appointment.patient_name }}</div>
+                                <small class="text-muted">{{ payment.appointment.patient_email }}</small>
+                            </div>
+                        </div>
+                    </td>
+                    <td>
+                        <div>
+                            <div class="fw-medium">Consultation</div>
+                            <small class="text-muted">{{ payment.appointment.department.name }}</small>
+                        </div>
+                    </td>
+                    <td>
+                        <strong>KES {{ payment.amount }}</strong>
+                    </td>
+                    <td>
+                        {% if payment.status == 'paid' %}
+                        <span class="badge badge-success">Paid</span>
+                        {% elif payment.status == 'pending' %}
+                        <span class="badge badge-warning">Pending</span>
+                        {% else %}
+                        <span class="badge badge-danger">Failed</span>
+                        {% endif %}
+                    </td>
+                    <td>{{ payment.created_at|date:"M d, Y H:i" }}</td>
+                    <td>
+                        <div class="btn-group" role="group">
+                            <button class="btn btn-sm btn-outline-primary" title="View Invoice">
+                                <i class="fas fa-eye"></i>
+                            </button>
+                            {% if payment.status == 'pending' %}
+                            <button class="btn btn-sm btn-outline-success" title="Mark Paid">
+                                <i class="fas fa-check"></i>
+                            </button>
+                            {% endif %}
+                            <button class="btn btn-sm btn-outline-info" title="Print">
+                                <i class="fas fa-print"></i>
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="7" class="text-center text-muted py-4">
+                        <i class="fas fa-file-invoice-dollar fa-3x mb-3 text-muted"></i>
+                        <p>No payment records found</p>
+                        <button class="btn btn-primary">
+                            <i class="fas fa-plus"></i> Generate First Invoice
+                        </button>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- Recent Invoices -->
+<div class="row mt-4">
+    <div class="col-md-8">
+        <div class="table-card">
+            <div class="table-header">
+                <h5 class="table-title">Recent Invoices</h5>
+                <button class="btn btn-primary btn-sm">
+                    <i class="fas fa-download"></i> Download All
+                </button>
+            </div>
+            <div class="invoice-list">
+                {% for payment in payments|slice:":5" %}
+                <div class="invoice-item">
+                    <div class="invoice-info">
+                        <h6>Invoice #{{ payment.id|stringformat:"06d" }}</h6>
+                        <p class="text-muted mb-0">{{ payment.appointment.patient_name }} - {{ payment.appointment.department.name }}</p>
+                    </div>
+                    <div class="invoice-amount">
+                        <strong>KES {{ payment.amount }}</strong>
+                        <span class="badge badge-{{ payment.status }} ms-2">{{ payment.get_status_display }}</span>
+                    </div>
+                </div>
+                {% empty %}
+                <div class="text-center text-muted py-4">
+                    <p>No recent invoices</p>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="table-card">
+            <div class="table-header">
+                <h5 class="table-title">Payment Methods</h5>
+            </div>
+            <div class="payment-methods">
+                <div class="method-item">
+                    <div class="method-info">
+                        <i class="fas fa-credit-card text-primary"></i>
+                        <span>Credit Card</span>
+                    </div>
+                    <span class="method-percent">45%</span>
+                </div>
+                <div class="method-item">
+                    <div class="method-info">
+                        <i class="fas fa-money-bill text-success"></i>
+                        <span>Cash</span>
+                    </div>
+                    <span class="method-percent">30%</span>
+                </div>
+                <div class="method-item">
+                    <div class="method-info">
+                        <i class="fas fa-mobile-alt text-info"></i>
+                        <span>Mobile Money</span>
+                    </div>
+                    <span class="method-percent">25%</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+<style>
+.invoice-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 15px 0;
+    border-bottom: 1px solid var(--border-color);
+}
+
+.invoice-item:last-child {
+    border-bottom: none;
+}
+
+.payment-methods .method-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 12px 0;
+    border-bottom: 1px solid var(--border-color);
+}
+
+.payment-methods .method-item:last-child {
+    border-bottom: none;
+}
+
+.method-info {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.method-percent {
+    font-weight: 600;
+    color: var(--primary-blue);
+}
+</style>
